@@ -14,8 +14,9 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'course_planner',
   charset: 'utf8mb4',
-  allowPublicKeyRetrieval: true,
-  allowPublicKeyRetrieval: true,
+  allowPublicKeyRetrieval: true,   // MySQL 8 (caching_sha2_password) บน localhost ไม่มี TLS
+  // TiDB Cloud / ฐานข้อมูลบน cloud ต้องต่อแบบ SSL: ตั้ง DB_SSL=true
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
 });
@@ -288,10 +289,20 @@ app.post('/api/reviews', api(async (req, res) => {
 app.get(/^\/(?!api\/).*/, (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const PORT = Number(process.env.PORT || 3000);
-pool.query('SELECT 1')
-  .then(() => app.listen(PORT, () => console.log(`✅ เปิดเว็บได้ที่ http://localhost:${PORT}`)))
-  .catch((e) => {
-    console.error('❌ ต่อฐานข้อมูลไม่ได้:', e.message);
-    console.error('   ตรวจ DB_USER / DB_PASSWORD ในไฟล์ .env และต้องรัน css222_pro_final2.sql ก่อน');
-    process.exit(1);
-  });
+// รอฐานข้อมูลพร้อม (บน Codespaces MySQL ต้องใช้เวลาโหลดข้อมูลครั้งแรกสักพัก)
+(async function start(tries = 60) {
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM COURSE');
+      return app.listen(PORT, () => console.log(`✅ เปิดเว็บได้ที่ http://localhost:${PORT}  (มี ${n} รายวิชา)`));
+    } catch (e) {
+      if (i === 1 || i % 5 === 0) console.log(`⏳ รอฐานข้อมูล... (${e.code || e.message})`);
+      if (e.code === 'ER_ACCESS_DENIED_ERROR' || i === tries) {
+        console.error('❌ ต่อฐานข้อมูลไม่ได้:', e.message);
+        console.error('   ตรวจ DB_USER / DB_PASSWORD ในไฟล์ .env และต้องรัน database/css222_pro_final2.sql ก่อน');
+        process.exit(1);
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+})();
