@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMUTT Course Planner — วิชาบังคับก่อน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">
+      <span class="brand-mark">KC</span>
+      <span class="brand-text">Course Planner<small>มจธ. · วิชาบังคับก่อน</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#/" data-nav="home">หน้าแรก</a>
+      <a href="#/majors" data-nav="majors">แผนการเรียน</a>
+      <a href="#/planner" data-nav="planner">วางแผนเทอม</a>
+      <a href="#/ge" data-nav="ge">GE</a>
+    </nav>
+    <form class="top-search" id="topSearch" autocomplete="off">
+      <input type="search" id="topSearchInput" placeholder="ค้นหารหัสหรือชื่อวิชา เช่น CPE 100">
+    </form>
+    <div class="user-box" id="userBox"></div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <div class="modal" id="loginModal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close>&times;</button>
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="muted">ใช้ Username เพื่อบันทึกแผนการเรียนและเขียนรีวิว</p>
+      <form id="loginForm">
+        <label>Username<input name="username" required pattern="[A-Za-z0-9_.]{3,50}" placeholder="เช่น titi"></label>
+        <div id="registerFields" hidden>
+          <p class="note">ยังไม่มี Username นี้ กรอกข้อมูลเพื่อสมัครใหม่</p>
+          <label>รหัสนักศึกษา<input name="student_id" inputmode="numeric" placeholder="เช่น 66070500001"></label>
+          <label>ชื่อ - นามสกุล<input name="student_name" placeholder="ชื่อที่แสดง"></label>
+        </div>
+        <p class="error" id="loginError"></p>
+        <button class="btn primary" type="submit">ดำเนินการต่อ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
