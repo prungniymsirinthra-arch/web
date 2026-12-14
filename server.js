@@ -14,6 +14,8 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'course_planner',
   charset: 'utf8mb4',
+  allowPublicKeyRetrieval: true,
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
 });
